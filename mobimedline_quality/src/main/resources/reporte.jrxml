@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="ticket_odc" pageWidth="226" pageHeight="842" columnWidth="186" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	
+	<!-- PARÁMETROS GENERALES -->
+	<parameter name="ID_ODC" class="java.lang.String"/>
+	<parameter name="FECHA_ODC" class="java.lang.String"/>
+	<parameter name="RESPONSABLE" class="java.lang.String"/>
+	<parameter name="TIPO_ESPECIAL" class="java.lang.String"/>
+	<parameter name="TEXTO_INSUMOS" class="java.lang.String"/>
+
+	<!-- CAMPOS DE PRODUCTOS (DataSource Principal) -->
+	<field name="sku" class="java.lang.String"/>
+	<field name="descripcion" class="java.lang.String"/>
+	<field name="cantidad" class="java.lang.Integer"/>
+
+	<!-- TÍTULO Y CABECERA DEL TICKET -->
+	<title>
+		<band height="70">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="186" height="20" forecolor="#FFFFFF" backcolor="#1E2775"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[MobiMedline]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="25" width="186" height="15"/>
+				<textFieldExpression><![CDATA["Orden: " + $P{ID_ODC}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="40" width="186" height="15"/>
+				<textFieldExpression><![CDATA["Fecha: " + $P{FECHA_ODC}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+
+	<!-- CABECERA DE LA TABLA DE PRODUCTOS -->
+	<columnHeader>
+		<band height="20">
+			<staticText>
+				<reportElement x="0" y="0" width="130" height="20"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Producto]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="130" y="0" width="56" height="20"/>
+				<textElement textAlignment="Right">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Cant.]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+
+	<!-- DETALLE: Productos de la Orden -->
+	<detail>
+		<band height="20">
+			<textField>
+				<reportElement x="0" y="0" width="130" height="20"/>
+				<textFieldExpression><![CDATA[$F{descripcion}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="130" y="0" width="56" height="20"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+
+	<!-- RESUMEN / SECCIÓN INFERIOR: Insumos Totales Calculados -->
+	<summary>
+		<band height="90">
+			<staticText>
+				<reportElement x="0" y="10" width="186" height="15" forecolor="#1E2775"/>
+				<textElement textAlignment="Center">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[--- Insumos Requeridos ---]]></text>
+			</staticText>
+
+			<!-- CAMPO DE TEXTO QUE RECIBE EL DESGLOSE MULTIPLICADO -->
+			<textField>
+				<reportElement x="0" y="30" width="186" height="40"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{TEXTO_INSUMOS}]]></textFieldExpression>
+			</textField>
+
+			<staticText>
+				<reportElement x="0" y="75" width="186" height="15"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[*** Fin del Recibo ***]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

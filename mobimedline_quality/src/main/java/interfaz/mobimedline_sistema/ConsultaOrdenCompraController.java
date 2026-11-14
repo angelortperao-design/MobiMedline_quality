@@ -31,6 +31,15 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.control.cell.ComboBoxTableCell;
 
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.view.JasperViewer;
+import java.io.InputStream;
+
 
 /**
  * FXML Controller class
@@ -86,36 +95,54 @@ public class ConsultaOrdenCompraController implements Initializable {
         ODC seleccion = tlvLista.getSelectionModel().getSelectedItem();
 
         if (seleccion == null) {
-            // ... alerta de selección vacía ...
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Selección vacía");
+            alert.setHeaderText(null);
+            alert.setContentText("Por favor, seleccione una orden de la lista para ver sus detalles.");
+            alert.showAndWait();
             return;
         }
 
-        StringBuilder detalle = new StringBuilder();
-        Map<String, Integer> conteoInsumosTotal = new HashMap<>();
+        try {
+            InputStream reportStream = getClass().getResourceAsStream("/reporte.jrxml");
+            if (reportStream == null) {
+                System.out.println("[Error Jasper] No se encontró el archivo 'reporte.jrxml'.");
+                return;
+            }
 
-        // Usamos el método que ya programaste en ODC para no repetir lógica
-        List<Insumo> totales = seleccion.obtenerTotalesPorId();
+            JasperReport jasperReport = JasperCompileManager.compileReport(reportStream);
 
-        detalle.append("--- RESUMEN DE INSUMOS TOTALES ---\n");
-        for (Insumo i : totales) {
-            detalle.append("- ").append(i.getNombre())
-                   .append(": ").append(i.getCantidadPorUnidad()).append(" unidades\n");
+            Map<String, Object> parametros = new HashMap<>();
+            parametros.put("ID_ODC", seleccion.getIdODC());
+            parametros.put("FECHA_ODC", seleccion.getFechaODC());
+            parametros.put("TIPO_ESPECIAL", seleccion.getTipoEspecial() ? "Sí (Especial)" : "No (Normal)");
+
+            String nombreResponsable = (seleccion.getResponsable() != null) ? seleccion.getResponsable().getNombre() : "Almacén General";
+            parametros.put("RESPONSABLE", nombreResponsable);
+
+            // AQUÍ CONSTRUIMOS EL TEXTO CON LOS INSUMOS MULTIPLICADOS Y CONSOLIDADOS
+            StringBuilder sbInsumos = new StringBuilder();
+            for (Insumo insumo : seleccion.obtenerTotalesPorId()) {
+                sbInsumos.append("• ")
+                         .append(insumo.getNombre())
+                         .append(": ")
+                         .append(insumo.getCantidadPorUnidad()) // Ya incluye el cálculo cruzado por la cantidad del producto
+                         .append(" un.\n");
+            }
+            parametros.put("TEXTO_INSUMOS", sbInsumos.toString());
+
+            // DataSource principal con los productos de la ODC
+            JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(seleccion.getProductos());
+
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parametros, dataSource);
+            JasperViewer.viewReport(jasperPrint, false);
+
+            System.out.println("[Éxito] Ticket generado correctamente para la ODC: " + seleccion.getIdODC());
+
+        } catch (JRException e) {
+            e.printStackTrace();
+            System.out.println("[Error Jasper] Ocurrió un error al generar el reporte: " + e.getMessage());
         }
-
-        detalle.append("\n--- PRODUCTOS EN ESTA ORDEN ---\n");
-        for (Producto p : seleccion.getProductos()) {
-            // Usamos getDescripcion() y getCantidad() que están en tu clase Producto
-            detalle.append("• ").append(p.getDescripcion())
-                   .append(" (Cant: ").append(p.getCantidad()).append(")\n");
-        }
-
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Detalles de Orden: " + seleccion.getIdODC());
-        // Acceso correcto al objeto Usuarios responsable
-        alert.setHeaderText("Responsable: " + seleccion.getResponsable().getNombre() + 
-                           " (" + seleccion.getResponsable().getUsuario() + ")");
-        alert.setContentText(detalle.toString());
-        alert.showAndWait();
     }
     
     @FXML
@@ -266,3 +293,4 @@ public class ConsultaOrdenCompraController implements Initializable {
         // IMPORTANTE: Aquí NO agregues listeners a tfIdOrden ni a dpFechaEmision.
         // Al no tener listeners, la tabla no se moverá hasta que presiones el botón.
     }
+

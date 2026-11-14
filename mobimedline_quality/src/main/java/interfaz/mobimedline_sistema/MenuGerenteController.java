@@ -206,7 +206,7 @@ public class MenuGerenteController implements Initializable{
         // 4. Actualizar la referencia para la siguiente vez
         labelSeleccionado = labelPresionado;
         
-        mostrarVista("NuevaODC"); 
+        mostrarVista("NuevaODCView"); 
     }
     
     @FXML

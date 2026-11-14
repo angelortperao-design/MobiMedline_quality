@@ -143,6 +143,7 @@ public class ODC {
      * @autor Mike
      */
     public List<Insumo> obtenerTotalesPorId() {
+        /*
         // El Map usará el ID (String o int) como llave para agrupar
         Map<String, Insumo> mapaConsolidado = new HashMap<>();
 
@@ -170,6 +171,35 @@ public class ODC {
         }
         // 3. Devolvemos los valores del mapa como una lista limpia
         return new ArrayList<>(mapaConsolidado.values());
+        */
+        Map<String, Insumo> mapaInsumos = new HashMap<>();
+
+        // 1. Recorremos cada producto de la orden
+        for (Producto producto : this.productos) {
+            int cantidadProducto = producto.getCantidad(); // Cantidad solicitada en la ODC (ej. 10 escalerillas)
+
+            // 2. Recorremos los insumos que requiere este producto específico
+            for (Insumo insumoRequerido : producto.getInsumos()) { // O el método con el que obtengas los insumos del producto
+                String claveInsumo = insumoRequerido.getIdInsumo(); // O el identificador único del insumo
+
+                // Calculamos el total necesario: cantidad del insumo por producto * cantidad de productos en la ODC
+                int cantidadTotalNecesaria = insumoRequerido.getCantidadPorUnidad() * cantidadProducto;
+
+                if (mapaInsumos.containsKey(claveInsumo)) {
+                    // Si el insumo ya estaba en la lista, acumulamos la cantidad
+                    Insumo existente = mapaInsumos.get(claveInsumo);
+                    existente.setCantidadPorUnidad(existente.getCantidadPorUnidad() + cantidadTotalNecesaria);
+                } else {
+                    // Si es nuevo, lo creamos directamente pasándole el nombre y el total calculado
+                    Insumo nuevoInsumo = new Insumo(insumoRequerido.getNombre(), cantidadTotalNecesaria);
+                    mapaInsumos.put(claveInsumo, nuevoInsumo);
+                }
+            }
+        }
+
+        return new ArrayList<>(mapaInsumos.values());
+        
+        
     }
     
     // --- Getters
