@@ -23,7 +23,8 @@ public class AgendaUsuariosBase {
     // Bloque estático para inicializar los Usuarios base una sola vez
     static {
         // --- Usuario Base: Gerente ---
-        Usuarios usuario1 = new Usuarios("DOSJ01", "Jhon", "Dhoe", "Smith", "10sey0u");
+        Usuarios usuario1 = new Usuarios("DOSJ01", "Jhon", "Dhoe", "Smith", "10sey0u", "jhon@mobimedline.com", "5550001122");
+        usuario1.setAprobado(true);
         usuario1.setPermisos(true); // Damos permiso de administrador
         // Se crea con la plantilla
         usuariosBase.add(usuario1);
@@ -45,7 +46,8 @@ public class AgendaUsuariosBase {
         usuariosBase.add(usuario3);
         
         // --- Usuario Base: usuario ---
-        Usuarios usuario4 = new Usuarios("GAGV01", "Veronica", "Garcia", "Gonzalez", "n0th1ng");
+        Usuarios usuario4 = new Usuarios("GAGV01", "Veronica", "Garcia", "Gonzalez", "n0th1ng", "veronica@mobimedline.com", "5559876543");
+        usuario4.setAprobado(true);
         // Se crea con la plantilla
         usuariosBase.add(usuario4);
     }

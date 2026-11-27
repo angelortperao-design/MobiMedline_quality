@@ -17,17 +17,24 @@ public class UsuarioService {
     public static Usuarios autenticar(String user, String passPlano) {
         List<Usuarios> listaUsuarios = AgendaUsuariosBase.getUsuariosBase();
         for (Usuarios u : listaUsuarios) {
-            if (u.getUsuario().equals(user)) {
-            // Verificamos que esté aprobado (validado) y activo antes de permitir el acceso
-                if (u.isAprobado() && u.getEstado()) {
-                    return u; // ¡Contraseña correcta y cuenta autorizada!
-                } else {
-                    System.out.println("[SEGURIDAD] Acceso denegado: El usuario está pendiente de aprobación o inactivo.");
-                    return null; 
+            if (u.getUsuario() != null && u.getUsuario().equals(user)) {
+                String storedPass = u.getContraseña();
+                boolean passValida = false;
+
+                if (storedPass != null && passPlano != null) {
+                    if (storedPass.startsWith("$2a$") || storedPass.startsWith("$2b$") || storedPass.startsWith("$2y$")) {
+                        passValida = BCrypt.checkpw(passPlano, storedPass);
+                    } else {
+                        passValida = storedPass.equals(passPlano);
+                    }
+                }
+
+                if (passValida) {
+                    return u; // Credenciales válidas; el controlador revisará estado/aprobación
                 }
             }
         }
-        return null; // Usuario o contraseña inválidos
+        return null;
     }
 
     public static boolean registrarUsuario(Usuarios nuevoUsuario, List<Usuarios> baseUsuarios) {

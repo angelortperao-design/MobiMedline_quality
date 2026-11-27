@@ -5,18 +5,21 @@ ProyectoCalidad/
 │   ├── ARCHITECTURE.md                  # Estructura del sistema y patrones
 │   ├── DATABASE.md                      # Diccionario de datos y diagrama ER
 │   ├── CONTRIBUTING.md                  # Reglas de Git, estilo de código y PRs
+│   ├── ConvencionesCodigoJava.pdf       # Convencion de codigo
 │   └── REQUIREMENTS.md                  # Módulos y criterios de aceptación
 │
-├── psp0-calidad-procesos/               # Carpeta de desarrollo / PSP0
-│   └── modulo-1/                        # Módulos del proyecto
+├── backups/                             # Carpeta de extras
+│   └── logoConsultoria.jpg              # logo
 │
-├── backups/                             # Para comprimidos o respaldos
-│   └── practica-psp0-calidad-proceso.rar
+├── process/                             # Para comprimidos o respaldos
+│   ├── kanban/                          # iteracion 3
+│   ├── psp0-calidad-procesos/           # iteracion 1
+│   └── psp1-calidad-procesos/           # iteracion 2 
 │
-├── Práctica PSP0. Calidad en el proceso.rar # Archivo comprimido / Respaldos
+├── mobimedline_quiality.                #codigo
 │
-├── README.md                            # Guía rápida de instalación y arranque
-└── src/                                 # Código fuente principal del proyecto
+└── README.md                            #ignore
+
 
 ---
 

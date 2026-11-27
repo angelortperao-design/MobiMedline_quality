@@ -7,6 +7,7 @@ package interfaz.mobimedline_sistema;
 import interfaz.mobimedline_sistema.model.Usuarios;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -172,6 +173,7 @@ public class ODC {
         // 3. Devolvemos los valores del mapa como una lista limpia
         return new ArrayList<>(mapaConsolidado.values());
         */
+        /*
         Map<String, Insumo> mapaInsumos = new HashMap<>();
 
         // 1. Recorremos cada producto de la orden
@@ -198,7 +200,44 @@ public class ODC {
         }
 
         return new ArrayList<>(mapaInsumos.values());
-        
+        */
+        Map<String, Insumo> mapaInsumos = new LinkedHashMap<>();
+
+        if (this.productos == null) {
+            return new ArrayList<>();
+        }
+
+        for (Producto producto : this.productos) {
+            if (producto == null || producto.getInsumos() == null) {
+                continue;
+            }
+
+            int cantidadProducto = producto.getCantidad();
+
+            for (Insumo insumoRequerido : producto.getInsumos()) {
+                if (insumoRequerido == null) {
+                    continue;
+                }
+
+                String claveInsumo = insumoRequerido.getIdInsumo();
+                int cantidadTotalNecesaria = insumoRequerido.getCantidadPorUnidad() * cantidadProducto;
+
+                if (claveInsumo != null && mapaInsumos.containsKey(claveInsumo)) {
+                    Insumo existente = mapaInsumos.get(claveInsumo);
+                    existente.setCantidadPorUnidad(existente.getCantidadPorUnidad() + cantidadTotalNecesaria);
+                } else {
+                    Insumo nuevoInsumo = new Insumo(insumoRequerido.getNombre(), cantidadTotalNecesaria);
+                    if (claveInsumo != null) {
+                        nuevoInsumo.setIdInsumo(claveInsumo);
+                        mapaInsumos.put(claveInsumo, nuevoInsumo);
+                    } else {
+                        mapaInsumos.put(insumoRequerido.getNombre() + "_" + mapaInsumos.size(), nuevoInsumo);
+                    }
+                }
+            }
+        }
+
+        return new ArrayList<>(mapaInsumos.values());
         
     }
     

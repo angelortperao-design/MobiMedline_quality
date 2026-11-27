@@ -113,7 +113,7 @@ public class MenuVentasController implements Initializable{
 
         // 4. Actualizar la referencia para la siguiente vez
         labelSeleccionado = labelPresionado;
-        mostrarVista("NuevaODC"); 
+        mostrarVista("NuevaODCView"); 
     }
     
     @FXML
@@ -138,7 +138,7 @@ public class MenuVentasController implements Initializable{
     @FXML
     private void cerrarSesion(MouseEvent event) {
         try {
-            App.setRoot("LoginView");
+            App.setRoot("IniciarSesionView");
         } catch (IOException e) {
             System.err.println("Error al cerrar sesión: " + e.getMessage());
             e.printStackTrace();

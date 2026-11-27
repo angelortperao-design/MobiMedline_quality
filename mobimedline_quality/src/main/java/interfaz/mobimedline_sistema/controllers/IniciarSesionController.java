@@ -40,8 +40,31 @@ public class IniciarSesionController {
         Usuarios usuarioEncontrado = UsuarioService.autenticar(user, pass);
 
         if (usuarioEncontrado != null) {
-            usuarioEncontrado.setContraseña(null); 
+            
+            if (!usuarioEncontrado.getEstado()) {
+                DialogService.mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "Cuenta suspendida",
+                    "El usuario está suspendido. Si existe un error, haga favor de contactar al administrador.",
+                    tfnombreUs
+                );
+                passfiCon.clear();
+                return;
+            }
+            
+            if (!usuarioEncontrado.isAprobado()) {
+                DialogService.mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "Cuenta pendiente de aprobación",
+                    "Tu cuenta aún no ha sido aprobada. Si existe un error, haga favor de contactar al administrador.",
+                    tfnombreUs
+                );
+                passfiCon.clear();
+                return;
+            }
+            //usuarioEncontrado.setContraseña(null); 
             usuarioActual = usuarioEncontrado;
+            passfiCon.clear();
 
             try {
                 if (usuarioActual.getPermisos()) { // true = Gerente

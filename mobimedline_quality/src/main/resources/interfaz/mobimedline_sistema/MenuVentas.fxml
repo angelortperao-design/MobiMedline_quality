@@ -101,7 +101,7 @@
                            </children>
                         </VBox>
                         <Region prefHeight="178.0" prefWidth="170.0" VBox.vgrow="ALWAYS" />
-                        <Label fx:id="lblCerrarSesion" contentDisplay="CENTER" text="Cerra sesión">
+                        <Label fx:id="lblCerrarSesion" contentDisplay="CENTER" onMouseClicked="#cerrarSesion" text="Cerra sesión">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>

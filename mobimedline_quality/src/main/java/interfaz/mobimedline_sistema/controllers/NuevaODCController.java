@@ -205,16 +205,26 @@ public class NuevaODCController {
 
         // 2. Asignamos el estado correspondiente a la orden
         ordenActual.setEstado("Emitida"); 
+        
+        System.out.println("Productos antes de guardar: " + ordenActual.getProductos().size());
 
         // 3. Guardar la ODC utilizando el servicio (respetando el switch de datos)
         boolean guardadoExitoso = ProductoService.guardarODC(ordenActual);
 
         if (guardadoExitoso) {
             System.out.println("[Éxito] ODC generada y guardada correctamente con ID: " + ordenActual.getIdODC());
-
+            /*
             // 4. Limpiamos la vista y preparamos una nueva ODC limpia
             limpiarLista(event);
-            ordenActual = new ODC(); 
+            ordenActual = new ODC();
+            */
+            ordenActual = new ODC();
+            tablevTabla.setItems(FXCollections.observableArrayList(ordenActual.getProductos()));
+            tablevTabla.refresh();
+            txtAreaEspecificaciones.clear();
+            cmbMobiliario.getSelectionModel().clearSelection();
+            txtFieldCantidad.clear();
+            System.out.println("[UI] Vista limpiada para una nueva orden.");
         } else {
             System.out.println("[Error] No se pudo guardar la ODC.");
         }

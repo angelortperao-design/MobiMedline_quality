@@ -92,6 +92,7 @@ public class ConsultaOrdenCompraController implements Initializable {
    
     @FXML
     private void handleVerDetalles(ActionEvent event) {
+        /*
         ODC seleccion = tlvLista.getSelectionModel().getSelectedItem();
 
         if (seleccion == null) {
@@ -137,6 +138,77 @@ public class ConsultaOrdenCompraController implements Initializable {
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parametros, dataSource);
             JasperViewer.viewReport(jasperPrint, false);
 
+            System.out.println("[Éxito] Ticket generado correctamente para la ODC: " + seleccion.getIdODC());
+
+        } catch (JRException e) {
+            e.printStackTrace();
+            System.out.println("[Error Jasper] Ocurrió un error al generar el reporte: " + e.getMessage());
+        }
+        */
+        ODC seleccion = tlvLista.getSelectionModel().getSelectedItem();
+
+        if (seleccion == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Selección vacía");
+            alert.setHeaderText(null);
+            alert.setContentText("Por favor, seleccione una orden de la lista para ver sus detalles.");
+            alert.showAndWait();
+            return;
+        }
+
+        List<Producto> productos = seleccion.getProductos();
+        if (productos == null || productos.isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Sin productos");
+            alert.setHeaderText(null);
+            alert.setContentText("La orden seleccionada no cuenta con productos para mostrar en el ticket.");
+            alert.showAndWait();
+            return;
+        }
+
+        try {
+            InputStream reportStream = getClass().getResourceAsStream("/reporte.jrxml");
+            if (reportStream == null) {
+                System.out.println("[Error Jasper] No se encontró el archivo 'reporte.jrxml'.");
+                return;
+            }
+
+            JasperReport jasperReport = JasperCompileManager.compileReport(reportStream);
+
+            Map<String, Object> parametros = new HashMap<>();
+            parametros.put("ID_ODC", seleccion.getIdODC());
+            parametros.put("FECHA_ODC", seleccion.getFechaODC());
+            parametros.put("TIPO_ESPECIAL", seleccion.getTipoEspecial() ? "Sí (Especial)" : "No (Normal)");
+
+            String nombreResponsable = (seleccion.getResponsable() != null)
+                    ? seleccion.getResponsable().getNombre()
+                    : "Almacén General";
+            parametros.put("RESPONSABLE", nombreResponsable);
+
+            // Ya usa tu método consolidado y multiplicado
+            StringBuilder sbInsumos = new StringBuilder();
+            for (Insumo insumo : seleccion.obtenerTotalesPorId()) {
+                sbInsumos.append("• ")
+                         .append(insumo.getNombre())
+                         .append(": ")
+                         .append(insumo.getCantidadPorUnidad())
+                         .append(" un.\n");
+            }
+            parametros.put("TEXTO_INSUMOS", sbInsumos.toString());
+
+            JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(productos);
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parametros, dataSource);
+
+            if (jasperPrint.getPages().isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Reporte vacío");
+                alert.setHeaderText(null);
+                alert.setContentText("El reporte no generó páginas.");
+                alert.showAndWait();
+                return;
+            }
+
+            JasperViewer.viewReport(jasperPrint, false);
             System.out.println("[Éxito] Ticket generado correctamente para la ODC: " + seleccion.getIdODC());
 
         } catch (JRException e) {
